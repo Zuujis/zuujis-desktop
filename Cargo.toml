@@ -1,0 +1,41 @@
+[package]
+name = "zuujis-desktop"
+version = "0.0.22"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The Zuujis desktop app: zuujis.com in its own window."
+
+[dependencies]
+base64 = "0.23"
+getrandom = "0.4"
+httparse = "1"
+sha2 = "0.11"
+open = "5"
+serde_json = "1"
+tauri = { version = "2.13", default-features = false, features = ["tray-icon", "wry"] }
+url = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# 0.3.0 is the same Mac code as 0.3.1 without the Linux packages that are unmaintained.
+robius-location = "=0.3.0"
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSBundle",
+    "NSFileManager",
+    "NSString",
+    "NSURL",
+] }
+
+[build-dependencies]
+tauri-build = { version = "2", default-features = false }
+
+[[bin]]
+name = "zuujis-desktop"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+debug = "line-tables-only"
