@@ -13,7 +13,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 url = "2"
-zuujis-api = { git = "https://gitea.zuujis.com/zuujis-open/zuujis-libs", rev = "d2e66c9de9af21ae3562bbde015396b85e855b50", features = ["client", "native"] }
+zuujis-api = { git = "https://github.com/Zuujis/zuujis-libs", rev = "fae750a38317c63ca8a9341a2cba136804a51b91", features = ["client", "native"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = "3"

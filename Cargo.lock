@@ -4289,7 +4289,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 [[package]]
 name = "zuujis-api"
 version = "0.2.0"
-source = "git+https://gitea.zuujis.com/zuujis-open/zuujis-libs?rev=d2e66c9de9af21ae3562bbde015396b85e855b50#d2e66c9de9af21ae3562bbde015396b85e855b50"
+source = "git+https://github.com/Zuujis/zuujis-libs?rev=fae750a38317c63ca8a9341a2cba136804a51b91#fae750a38317c63ca8a9341a2cba136804a51b91"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
