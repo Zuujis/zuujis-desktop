@@ -25,6 +25,10 @@ there is no network when it starts, it says so and loads the site once it can.
 Settings are in the app menu (Zuujis > Settings…, ⌘,) and open in their own window; the page's own Settings
 buttons are hidden in the app.
 
+A team-signed Mac build also carries the Finder folder in `finder/`: **Files in Finder** in the menu bar
+icon's menu signs in through the browser and shows each storage you tick as its own line in Finder's sidebar.
+Nothing runs until you sign in there.
+
 `bundle-mac.sh` also builds the Mac widgets in `widgets/` (needs Xcode). So far
 there is one test Weather widget. It shows the weather where the Mac is, after "Use My Location for
 Widgets…" in the Zuujis menu has been allowed; the place is rounded to about a kilometre before it
@@ -40,3 +44,12 @@ macOS refuses these widgets' redraw requests from the app (`ChronoCoreErrorDomai
 widget redraws after its own button press and otherwise looks again every two minutes or later. The app
 reaches the shared folder only through `containerURLForSecurityApplicationGroupIdentifier`; a path built by
 hand is denied.
+
+## Uploading from the file manager
+
+On a Mac, use "Open With" → Zuujis or drop files on the Dock icon. The app asks which storage and
+folder, shows the files and waits for you to confirm; it never replaces what is already there. On
+Linux, `scripts/zuujis-upload.desktop` adds the same to "Open With" (needs `zenity`). On Windows, a
+shortcut in the `shell:sendto` folder to `zuujis-desktop.exe --upload` adds it to "Send to".
+
+The `zuujis` command and its server for AI apps are in [cli/](cli/README.md).

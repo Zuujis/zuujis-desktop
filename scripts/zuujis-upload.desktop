@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Upload to Zuujis
+Comment=Choose a folder in your storage and upload these files
+Exec=zuujis-desktop --upload %F
+Icon=zuujis
+Terminal=false
+NoDisplay=true
+MimeType=application/octet-stream;application/pdf;application/zip;audio/mpeg;audio/flac;image/jpeg;image/png;image/gif;image/webp;text/plain;video/mp4;video/quicktime;

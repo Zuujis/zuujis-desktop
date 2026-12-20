@@ -30,6 +30,19 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <string>$version</string>
     <key>CFBundleVersion</key>
     <string>$version</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.data</string>
+            </array>
+        </dict>
+    </array>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSCameraUsageDescription</key>
@@ -54,11 +67,19 @@ group=${team:+$team.com.zuujis.desktop}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 APP_GROUP="$group" "$root/scripts/build-widgets.sh" "$app" "$version"
+# The zuujis command goes along when it was built beside the app.
+command="$(dirname "$binary")/zuujis"
+if [ -x "$command" ]; then
+    mkdir -p "$app/Contents/Helpers"
+    cp "$command" "$app/Contents/Helpers/zuujis"
+    codesign --force --sign "${CODESIGN_ID:--}" "$app/Contents/Helpers/zuujis"
+fi
 if [ -n "$group" ]; then
     printf '%s' "$group" > "$app/Contents/Resources/app-group"
     printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>%s</string></array></dict></plist>' \
         "$group" > "$work/app.entitlements"
     "$root/scripts/build-redraw.sh" "$app" "$work/app.entitlements"
+    APP_GROUP="$group" "$root/finder/build.sh" "$app" "$version"
     codesign --force --sign "$CODESIGN_ID" --entitlements "$work/app.entitlements" "$app"
 else
     codesign --force --sign "${CODESIGN_ID:--}" "$app"

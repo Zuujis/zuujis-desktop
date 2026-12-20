@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewWindow, Window};
 use url::Url;
@@ -18,6 +18,8 @@ use crate::settings;
 pub const LOGIN_ID: &str = "open-at-login";
 pub const OPEN_ID: &str = "tray-open";
 pub const QUIT_ID: &str = "tray-quit";
+/// The menu bar icon's own name.
+pub const TRAY_ID: &str = "main";
 
 /// Shown in the first, still blank window when the hub cannot be reached.
 const OFFLINE: &str = r#"
@@ -166,11 +168,21 @@ pub fn show(app: &AppHandle) {
     }
 }
 
-pub fn tray(app: &AppHandle) -> tauri::Result<()> {
+/// The menu bar icon's menu, with the Finder folder's part when there is one.
+pub fn tray_menu(app: &AppHandle, finder: Option<&Submenu<tauri::Wry>>) -> tauri::Result<Menu<tauri::Wry>> {
     let open = MenuItem::with_id(app, OPEN_ID, "Open Zuujis", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit Zuujis", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&open, &quit])?;
-    let mut tray = TrayIconBuilder::new().tooltip("Zuujis").menu(&menu);
+    let mut items: Vec<&dyn IsMenuItem<tauri::Wry>> = vec![&open];
+    if let Some(finder) = finder {
+        items.push(finder);
+    }
+    items.push(&quit);
+    Menu::with_items(app, &items)
+}
+
+pub fn tray(app: &AppHandle) -> tauri::Result<()> {
+    let menu = tray_menu(app, None)?;
+    let mut tray = TrayIconBuilder::with_id(TRAY_ID).tooltip("Zuujis").menu(&menu);
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }

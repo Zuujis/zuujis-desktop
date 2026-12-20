@@ -6,7 +6,13 @@ license = "MIT"
 publish = false
 description = "The Zuujis desktop app: zuujis.com in its own window."
 
+[workspace]
+members = ["cli"]
+default-members = [".", "cli"]
+
 [dependencies]
+zuujis-api = { git = "https://gitea.zuujis.com/zuujis-open/zuujis-libs", rev = "d2e66c9de9af21ae3562bbde015396b85e855b50", features = ["client", "native"] }
+zuujis-cli = { path = "cli" }
 base64 = "0.23"
 getrandom = "0.4"
 httparse = "1"

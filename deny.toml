@@ -62,8 +62,8 @@ allow-wildcard-paths = true
 highlight = "all"
 
 [sources]
-# crates.io only: no git or other registries.
+# crates.io, plus our own shared library at the commit Cargo.toml pins.
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+allow-git = ["https://gitea.zuujis.com/zuujis-open/zuujis-libs"]

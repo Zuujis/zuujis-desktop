@@ -5,6 +5,8 @@
 
 mod back;
 mod browser;
+mod finder;
+mod handover;
 mod location;
 mod settings;
 mod shell;
@@ -17,6 +19,7 @@ use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindow, WebviewWind
 use url::Url;
 use zuujis_desktop::downloads::free_path;
 use zuujis_desktop::navigation::{Decision, HOME, decide};
+use zuujis_desktop::upload;
 
 /// Stops a page from opening windows without end.
 const MOST_WINDOWS: usize = 8;
@@ -25,12 +28,19 @@ const MOST_WINDOWS: usize = 8;
 const NOTICE_HOSTS: [&str; 3] = ["zuujis.com", "tarot.zuujis.com", "visions.zuujis.com"];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // "Open With" on Linux and "Send to" on Windows start the program with the files, and no window.
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    if let Some(files) = upload::asked_for(&arguments, &std::env::current_dir()?) {
+        handover::now(&files);
+        return Ok(());
+    }
     let home = Url::parse(HOME)?;
     tauri::Builder::default()
         .manage(browser::Browser::new()?)
         .manage(shell::Place::default())
         .menu(settings::menu)
         .on_menu_event(|app, event| {
+            finder::clicked(app, &event.id().0);
             if event.id() == shell::OPEN_ID {
                 shell::show(app);
             }
@@ -80,6 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 shell::watch_start(window, home);
             }
             shell::tray(app.handle())?;
+            finder::start(app.handle());
             widgets::start(app.handle().clone());
             Ok(())
         })
@@ -88,10 +99,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             RunEvent::Exit => {
                 shell::save(app);
                 widgets::stop(app);
+                finder::stop(app);
             }
             // A click on the Dock icon.
             #[cfg(target_os = "macos")]
             RunEvent::Reopen { .. } => shell::show(app),
+            // "Open With" and files dropped on the Dock icon. Only files on this Mac are taken.
+            #[cfg(target_os = "macos")]
+            RunEvent::Opened { urls } => {
+                handover::later(urls.iter().filter_map(|url| url.to_file_path().ok()).collect());
+            }
             _ => {}
         });
     Ok(())
